@@ -1,0 +1,32 @@
+name: Kubernetes Manifest Validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate Kubernetes YAML
+        run: |
+          python3 -m pip install --user pyyaml
+          python3 - <<'PY'
+          import yaml
+
+          for file in ["k8s/deployment.yaml", "k8s/service.yaml"]:
+              with open(file) as f:
+                  data = yaml.safe_load(f)
+              assert data.get("apiVersion")
+              assert data.get("kind")
+              assert data.get("metadata", {}).get("name")
+              print(f"{file}: Valid")
+          PY
